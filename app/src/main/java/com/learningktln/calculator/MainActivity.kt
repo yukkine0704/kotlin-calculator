@@ -20,8 +20,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             CalculatorTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    CalculatorScreen(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -31,17 +30,60 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun CalculatorScreen(modifier: Modifier = Modifier) {
+    var expressionToCalculate by remember {mutableStateOf("")}
+    var answer by remember {mutableStateOf("")}
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CalculatorTheme {
-        Greeting("Android")
+    Column(
+        modifier = modifier.fillMaxSize().padding(16.dp),
+        horizontalAlignment = Alignment.End
+    ){
+        Text(
+            text = expressionToCalculate,
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        )
+        Text(
+            text = answer,
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        )
+        Spacer(
+            Modifier.height(16.dp)
+        )
+        val layout = listOf(
+            listOf ("C", "(",")", "/"),
+            listOf("7","8","9","*"),
+            listOf("6","5","4","-"),
+            listOf("3","2","1","+"),
+            listOf("0",".","DEL","=")
+        )
+        layout.forEach { rowSymbols ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ){
+                rowSymbols.forEach{symbol ->
+                    Button(
+                        onClick = {
+                            when(symbol){
+                                "C"->{
+                                    expressionToCalculate = ""
+                                    answer = ""
+                                }
+                                "DEL"-> expressionToCalculate.dropLast(1)
+                                "="-> answer = evaluateExpression(expressionToCalculate)
+                                else ->{
+                                    expressionToCalculate += symbol
+                                    answer = ""
+                                }
+                            }
+                        },
+                        modifier = Modifier.weight(1f).aspectRatio(1f).padding(4.dp)
+                    ){
+                        Text(symbol)
+                    }
+                }
+            }
+
+        }
     }
 }
